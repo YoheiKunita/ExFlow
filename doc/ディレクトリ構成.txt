@@ -1,0 +1,39 @@
+
+project_root/
+├─ engine.py                # YAMLを読み順にアクション実行するメインエンジン
+├─ main.py                  # CLI起動用。例: python main.py jobs/sales_monthly.yaml
+│
+├─ actions/                 # 各操作モジュール
+│  ├─ __init__.py           # registry辞書でaction名と関数をマッピング
+│  ├─ tables.py             # read_table, filter_rows, delete_rows, copy_to_workbook
+│  ├─ excel_ops.py          # pivot_refresh, save_as, rename_fileなどExcel依存操作
+│  └─ file_ops.py           # （拡張用）ファイルコピー・圧縮など
+│
+├─ jobs/                    # 作業定義YAML群
+│  ├─ sales_monthly.yaml
+│  ├─ stock_update.yaml
+│  └─ ...
+│
+├─ data/                    # 入力データ（CSVやxlsxなど）
+│  ├─ sales_2025-09.csv
+│  └─ ...
+│
+├─ tmpl/                    # テンプレートExcel
+│  ├─ report_template.xlsx
+│  └─ ...
+│
+├─ out/                     # 出力ファイル置き場
+│  ├─ report_2025-09.xlsx
+│  └─ ...
+│
+├─ logs/                    # 実行ログ
+│  ├─ 2025-10-07.log
+│  └─ ...
+│
+├─ requirements.txt         # 依存ライブラリ一覧
+│        pandas
+│        openpyxl
+│        xlwings
+│        pyyaml
+│
+└─ README.md                # プロジェクト概要・使い方・action一覧

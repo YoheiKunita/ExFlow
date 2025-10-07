@@ -1,0 +1,22 @@
+# jobs/sales_monthly.yaml
+job_name: sales_monthly
+use_excel_app: true          # ピボット更新が必要ならtrue
+steps:
+  - action: read_table
+    in: data/sales_2025-09.csv
+    read:
+      dtype: { 店舗コード: str }
+  - action: filter_rows
+    where: "金額 >= 10000 and 取消 != 1"
+  - action: delete_rows
+    where: "顧客ID.isnull()"
+  - action: copy_to_workbook       # 値貼り（書式はテンプレ側維持）
+    template: tmpl/report_template.xlsx
+    sheet: 明細
+    start_cell: A2
+  - action: pivot_refresh          # Excelのピボットキャッシュ更新
+  - action: save_as
+    out: out/report_2025-09.xlsx
+  - action: rename_file
+    src: out/report_2025-09.xlsx
+    dst: out/報告書_2025-09.xlsx

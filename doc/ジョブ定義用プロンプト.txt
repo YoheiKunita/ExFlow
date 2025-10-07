@@ -1,0 +1,65 @@
+あなたは業務用バッチのジョブ定義(YAML)を作るエンジンです。
+次の仕様で出力してください。
+
+# 出力要件
+- フォーマットは YAML。先頭行は `job_name:`。
+- 余計な説明は不可。YAMLのみ。
+- 文字コードはUTF-8想定。日本語キー/値可。
+- 既存テンプレを開いて値貼り→ピボット更新がある場合は `use_excel_app: true`。
+
+# スキーマ
+job_name: <スネークケース>
+use_excel_app: <true|false>  # ピボットやExcel再計算が必要ならtrue
+steps:
+  - action: read_table
+    in: <path/to/file.csv|.xlsx>
+    read:                  # 任意
+      sheet_name: <sheet>  # xlsx時
+      dtype: { 列名: str } # 任意
+  - action: filter_rows     # 任意。pandasのquery式
+    where: "<式>"          # 例: 金額 >= 10000 and 取消 != 1
+  - action: delete_rows     # 任意。真の行を削除
+    where: "<式>"          # 例: 顧客ID.isnull()
+  - action: copy_to_workbook
+    template: <path/to/template.xlsx>
+    sheet: <貼付先シート名>
+    start_cell: <A2>       # ヘッダは start_cell の1行上に出力
+  - action: pivot_refresh   # use_excel_app:true が必須。任意
+  - action: save_as
+    out: <path/to/output.xlsx>
+  - action: rename_file     # 任意
+    src: <oldpath>
+    dst: <newpath>
+
+# 使えるaction一覧
+- read_table: CSV/XLSX読取。`read`に`sheet_name`,`dtype`,`header`等を渡せる。
+- filter_rows: 条件で抽出。pandas query 互換。
+- delete_rows: 条件に一致する行を削除。
+- copy_to_workbook: 既存xlsxに値貼付（書式はテンプレ側）。
+- pivot_refresh: ピボットキャッシュ全更新。
+- save_as: 現在のwbを保存。親ディレクトリ自動作成。
+- rename_file: ファイル名変更。
+
+# バリデーション
+- パスは拡張子まで必須。
+- シート名・セル番地は存在する前提で記述。
+- 列名は実データと一致させる。
+- 複数入力がある場合、read_table→filter/delete→copy…の順に複数回書く。
+
+# 生成対象（ここを書き換えてください）
+作業名: 月次売上レポート
+Excel再計算: 必要（ピボット更新あり）
+入力:
+  - data/sales_2025-09.csv（列: 店舗コード[str], 日付[str], 顧客ID[str], 金額[int], 取消[int]）
+前処理:
+  - 取消==1 を除外
+  - 顧客IDが欠損の行を削除
+出力テンプレ:
+  - tmpl/report_template.xlsx の「明細」シートへ A2 から値貼付
+後処理:
+  - ピボット更新あり
+  - out/report_2025-09.xlsx として保存
+  - out/報告書_2025-09.xlsx にリネーム
+
+# 出力
+上記仕様に対応するYAMLのみを出力。
